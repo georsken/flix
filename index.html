@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV Hub</title>
+<style>
+:root{--bg:#141414;--red:#e50914;--text:#fff;--mute:#a3a3a3;--card:#2a2a2a}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:26px;padding:14px 4% ;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);transition:background .3s}
+.nav.solid{background:var(--bg)}
+.logo{color:var(--red);font-weight:900;font-size:28px;letter-spacing:-1px}
+.links{display:flex;gap:18px;font-size:14px;overflow-x:auto;white-space:nowrap}
+.links a{text-decoration:none;color:#e5e5e5}.links a:hover{color:var(--mute)}
+.sp{flex:1}
+.search{background:rgba(0,0,0,.6);border:1px solid #777;border-radius:3px;color:#fff;padding:7px 10px;width:170px;font:inherit;font-size:14px}
+.ib{width:36px;height:36px;font-size:18px;border-radius:50%}.ib:hover{background:#333}
+/* hero */
+.hero{position:relative;height:min(82vh,760px);min-height:440px;display:flex;align-items:flex-end;padding:0 4% 12%;background:#222 center/cover no-repeat;transition:background-image .6s}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,20,.9) 0%,rgba(20,20,20,.35) 45%,transparent 70%),linear-gradient(0deg,var(--bg) 0%,transparent 35%)}
+.hero>div{position:relative;max-width:560px}
+.hero h1{font-size:clamp(34px,5.5vw,72px);line-height:1;font-weight:900;text-shadow:2px 2px 12px rgba(0,0,0,.7)}
+.hero p{margin:16px 0 22px;font-size:clamp(15px,1.6vw,20px);line-height:1.4;text-shadow:1px 1px 6px #000}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;border-radius:4px;font-size:18px;font-weight:700;background:#fff;color:#000;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.75)}
+.btn.g{background:rgba(109,109,110,.7);color:#fff}.btn.g:hover{background:rgba(109,109,110,.45)}
+.btn.sm{font-size:14px;padding:8px 16px}
+main{margin-top:-9vw;position:relative;z-index:2;padding-bottom:60px}
+h2{font-size:20px;font-weight:700;margin:26px 4% 0;color:#e5e5e5}
+h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+.row{display:flex;gap:6px;overflow-x:auto;padding:30px 4% 50px;scroll-snap-type:x proximity;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.card{flex:0 0 clamp(180px,19vw,290px);aspect-ratio:16/9;border-radius:4px;position:relative;overflow:hidden;background:var(--card);text-align:left;transition:transform .25s,box-shadow .25s;scroll-snap-align:start}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
+.card .t{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;font-weight:700;font-size:15px;line-height:1.15;text-shadow:0 1px 4px #000}
+.card .pl{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) scale(.6);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;display:grid;place-items:center;opacity:0;transition:.2s}
+.card .tag{position:absolute;z-index:2;top:8px;left:8px;background:var(--red);font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px}
+.card:hover,.card:focus-visible{transform:scale(1.18);z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.8)}
+.card:hover .pl,.card:focus-visible .pl{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.row .card:first-child:hover{transform-origin:left center}
+.add{display:grid;place-items:center;font-size:42px;color:var(--mute);border:2px dashed #444;background:transparent}
+.tile{flex:0 0 clamp(130px,13vw,190px);aspect-ratio:16/10;border-radius:4px;background:linear-gradient(145deg,#2f2f2f,#1b1b1b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;transition:transform .25s;padding:8px;text-align:center}
+.tile i{font-style:normal;font-size:34px}.tile span{font-size:14px;font-weight:600}
+.tile:hover,.tile:focus-visible{transform:scale(1.12);z-index:5;box-shadow:0 12px 28px rgba(0,0,0,.8)}
+.tile .ext{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:13px;text-decoration:none}
+.tile .ext:hover{background:rgba(255,255,255,.35)}
+.gen{background:var(--gc)}
+/* overlay */
+.ov{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+.ov.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 20px;flex-wrap:wrap;background:linear-gradient(180deg,#000,#0a0a0a)}
+.bar h3{flex:1;font-size:18px;min-width:120px}
+.note{padding:0 20px 8px;color:var(--mute);font-size:13px;background:#0a0a0a}
+.stage{flex:1;position:relative;min-height:200px;background:#000}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.setup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
+.setup p{max-width:52ch;color:var(--mute)}
+input.f,.setup input,.modal input{width:min(560px,92%);padding:13px 16px;border-radius:4px;border:1px solid #555;background:#333;color:#fff;font:inherit}
+.set{background:rgba(0,0,0,.8);align-items:center;justify-content:center}
+.modal{width:min(720px,94vw);background:#181818;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.modal input{width:100%;padding:9px 12px;font-size:14px}
+.modal label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.edrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:800px){.links{display:none}.search{width:110px}.edrow{grid-template-columns:1fr}.hero{padding-bottom:18%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="logo">TVHUB</div>
+  <nav class="links"><a href="#series">Σειρές</a><a href="#apps">Εφαρμογές</a><a href="#web">Δωρεάν σάιτ</a><a href="#genres">Είδη</a><a href="#tv">Live</a></nav>
+  <div class="sp"></div>
+  <input class="search" id="q" placeholder="Αναζήτηση σειράς" aria-label="Αναζήτηση σειράς">
+  <button class="ib" id="gear" title="Ρυθμίσεις" aria-label="Ρυθμίσεις">⚙</button>
+</header>
+
+<section class="hero" id="hero">
+  <div>
+    <h1 id="hT"></h1>
+    <p id="hD"></p>
+    <div class="btns"><button class="btn" id="hPlay">▶ Αναπαραγωγή</button><button class="btn g" id="hInfo">ⓘ Ρυθμίσεις</button></div>
+  </div>
+</section>
+
+<main>
+  <h2 id="series">Ελληνικές σειρές<small>YouTube</small></h2>
+  <div class="row" id="rSeries"></div>
+  <h2 id="apps">Εφαρμογές</h2>
+  <div class="row" id="rApps"></div>
+  <h2 id="web">Δωρεάν σάιτ<small>ανοίγουν σε παράθυρο ή νέα καρτέλα</small></h2>
+  <div class="row" id="rWeb"></div>
+  <h2 id="genres">Είδη</h2>
+  <div class="row" id="rGenres"></div>
+  <h2 id="tv">Ζωντανή τηλεόραση &amp; ειδήσεις</h2>
+  <div class="row" id="rTv"></div>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true">
+  <div class="bar">
+    <h3 id="ot"></h3>
+    <button class="btn g sm" id="oFs">⛶ Πλήρης οθόνη</button>
+    <a class="btn g sm" id="oNew" target="_blank" rel="noopener">↗ Νέα καρτέλα</a>
+    <button class="btn sm" id="oClose">✕ Κλείσιμο</button>
+  </div>
+  <div class="note" id="on"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<div class="ov set" id="set">
+  <div class="modal">
+    <h3>Σειρές &amp; playlists</h3>
+    <p style="color:var(--mute);font-size:14px">Επικόλλησε σύνδεσμο playlist του YouTube (ή το ID). Η εικόνα είναι προαιρετική: αν την αφήσεις κενή, παίρνεται αυτόματα από το YouTube.</p>
+    <div id="edList"></div>
+    <div class="btns"><button class="btn sm" id="edSave">Αποθήκευση</button><button class="btn g sm" id="edAdd">+ Νέα σειρά</button><button class="btn g sm" id="edX">Κλείσιμο</button></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='tvhub-v3',THK='tvhub-th';
+const YT=v=>`https://i.ytimg.com/vi/${v}/`;
+const DEF=[
+ {t:"Είσαι το Ταίρι μου",d:"Η Στέλλα και η Βίκυ επιστρέφουν από την Αυστραλία και η μοίρα τους μπλέκεται απροσδόκητα. Η αγαπημένη κωμωδία του MEGA.",c:["#e91e63","#7b1fa2"],id:"PLUJDmtqSavb6HO6G-k0LInPNmV1VGmc0C",v:"68nqBZL879A"},
+ {t:"Σ' αγαπώ μ' αγαπάς",d:"Η Δήμητρα και ο Θοδωρής, το πιο αγαπημένο ζευγάρι της διπλανής πόρτας, σε νέα web επεισόδια.",c:["#ff7043","#c2185b"],id:"PLr7CjChUhwCejkM7UpxuzeRcZGl9MNgMz",v:"Fnp9-96OukA"},
+ {t:"Σ' αγαπώ μ' αγαπάς · 2ος κύκλος",d:"Ο δεύτερος κύκλος με τη Δήμητρα και τον Θοδωρή.",c:["#ff8a65","#ad1457"],id:"PLr7CjChUhwCcrVm_lfLScGjvhnGUTsuhD",v:"Fnp9-96OukA"},
+ {t:"Η Ώρα η Καλή",d:"Άρωμα παλιάς καλής ελληνικής ταινίας. Ο Στέφανος, αξιωματικός του Πολεμικού Ναυτικού, και η οικογένειά του.",c:["#26a69a","#1565c0"],id:"PL3MgsykMdDFShuF_9-uKO8iNsxuyLMcYy",v:"H_jBxsPPWHI"},
+ {t:"Άγριες Μέλισσες",d:"Η μεγάλη σειρά του ANT1 με έρωτες, μυστικά και συγκρούσεις.",c:["#f9a825","#6a1b9a"],id:"PLVJwYKhv4K7ynPpqFP3_8FAHMZoxJA8Zm",v:"DuM7AGZmclo"},
+ {t:"Σασμός",d:"Στο χωριό Άνω Ποριά οι ήρωες βρίσκονται σε κρίσιμο σημείο. Η σειρά του ALPHA.",c:["#5d4037","#263238"],id:"PLx3jx6kZ_h4E9ro9Ifp_nPZ9IkY0N6xmL",v:"qUf7OXiQsPc"},
+ {t:"Το Σόι σου",d:"Η κωμωδία του ALPHA που κάνει ρεκόρ τηλεθέασης. Σεζόν 1–5.",c:["#66bb6a","#00695c"],id:"PLb7bL33HNiAPVUn43Eb670W_ibOGDyeqQ"},
+ {t:"Σαββατογεννημένες",d:"Όλα τα επεισόδια της αγαπημένης σειράς.",c:["#ab47bc","#ec407a"],id:"PLDB8FDB7ABDDC2CAA"},
+ {t:"Παντρεμένοι με Παιδιά",d:"Βρες την playlist στο YouTube και πρόσθεσέ την από τις ρυθμίσεις.",c:["#42a5f5","#283593"],id:""},
+ {t:"Μην Αρχίζεις την Μουρμούρα",d:"Βρες την playlist στο YouTube και πρόσθεσέ την από τις ρυθμίσεις.",c:["#ef5350","#ff8f00"],id:""},
+ {t:"Ισοβίτες",d:"Βρες την playlist στο YouTube και πρόσθεσέ την από τις ρυθμίσεις.",c:["#546e7a","#212121"],id:""}
+];
+const PAL=[["#e91e63","#7b1fa2"],["#26a69a","#1565c0"],["#f9a825","#6a1b9a"],["#ef5350","#ff8f00"],["#42a5f5","#283593"]];
+const rd=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??f}catch(e){return f}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let series=rd(KEY,null);if(!Array.isArray(series))series=DEF.map(s=>({...s}));
+let th=rd(THK,{});
+const save=()=>wr(KEY,series);
+
+const APPS=[
+ {n:"YouTube",i:"▶️",u:"https://www.youtube.com/",fn:"yt"},{n:"Plex",i:"🎞️",u:"https://watch.plex.tv/"},
+ {n:"Pluto TV",i:"📺",u:"https://pluto.tv/"},{n:"Tubi",i:"🎬",u:"https://tubitv.com/"},
+ {n:"ERTFlix",i:"🇬🇷",u:"https://www.ertflix.gr/"},{n:"Twitch",i:"🎮",u:"https://www.twitch.tv/"},
+ {n:"Vimeo",i:"🎥",u:"https://vimeo.com/watch"},{n:"Internet Archive",i:"🏛️",u:"https://archive.org/details/movies"},
+ {n:"Spotify",i:"🎧",u:"https://open.spotify.com/"},{n:"Browser",i:"🌐",u:"https://www.google.com/webhp?igu=1"}
+];
+const WEB=[
+ {n:"Luna",i:"🌙",u:"https://watchluna.com/"},{n:"Xrysoi",i:"🏆",u:"https://xrysoi.org/"},
+ {n:"Pluto TV",i:"📡",u:"https://pluto.tv/"},{n:"Tubi",i:"🍿",u:"https://tubitv.com/"},
+ {n:"Plex Free",i:"🎞️",u:"https://watch.plex.tv/"},{n:"Internet Archive",i:"📚",u:"https://archive.org/details/moviesandfilms"}
+];
+const GENRES=[
+ ["Κωμωδία","😂","ελληνική κωμωδία ταινία","#b71c1c"],["Δράμα","🎭","ελληνική σειρά δράμα","#4a148c"],["Ρομαντικά","💞","ελληνική ρομαντική σειρά","#ad1457"],
+ ["Αστυνομικά","🕵️","ελληνική αστυνομική σειρά","#263238"],["Παλιές ελληνικές ταινίες","🎞️","παλιές ελληνικές ταινίες","#5d4037"],
+ ["Παιδικά","🧸","παιδικά κινούμενα σχέδια ελληνικά","#0277bd"],["Ντοκιμαντέρ","🌍","ντοκιμαντέρ ελληνικά","#1b5e20"],
+ ["Μουσική","🎵","ελληνική μουσική live","#6a1b9a"],["Αθλητικά","⚽","highlights ποδόσφαιρο","#00695c"]
+];
+const TV=[["ERT Live","📡","https://www.ertflix.gr/"],["MEGA","📺","https://www.megatv.com/live/"],["SKAI","📰","https://www.skaitv.gr/live"],
+ ["ΕΡΤ News","🗞️","https://www.ertnews.gr/"],["Alpha","🅰️","https://www.alphatv.gr/live"],["YouTube Live","🔴","https://www.youtube.com/live"]];
+
+const grad=c=>`linear-gradient(160deg,${c[0]},${c[1]})`;
+const ytSearch=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const parseId=v=>{v=(v||'').trim();const m=v.match(/[?&]list=([\w-]+)/);return m?m[1]:(/^[\w-]{10,}$/.test(v)?v:'')};
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+
+/* images */
+function imgUrl(s){return s.img||(s.v?YT(s.v)+'maxresdefault.jpg':'')||(s.id&&th[s.id])||''}
+function wireImg(im,s){im.onerror=()=>{if(s.v&&im.src.includes('maxres')){im.src=YT(s.v)+'mqdefault.jpg'}else im.remove()}}
+async function fetchThumbs(){
+  let ch=false;
+  for(const s of series){
+    if(s.img||s.v||!s.id||th[s.id])continue;
+    try{
+      const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/playlist?list='+s.id));
+      if(!r.ok)continue;const j=await r.json();if(j.thumbnail_url){th[s.id]=j.thumbnail_url;ch=true}
+    }catch(e){}
+  }
+  if(ch){wr(THK,th);render()}
+}
+
+function render(){
+  const f=($('#q').value||'').trim().toLowerCase();
+  const R=$('#rSeries');R.innerHTML='';
+  series.forEach((s,i)=>{
+    if(f&&!s.t.toLowerCase().includes(f))return;
+    const b=el(`<button class="card" style="background:${grad(s.c)}"><div class="t"></div><div class="pl">▶</div></button>`);
+    b.querySelector('.t').textContent=s.t;
+    const u=imgUrl(s);if(u){const im=new Image();im.alt='';im.loading='lazy';wireImg(im,s);im.src=u;b.prepend(im)}
+    if(!s.id)b.append(el('<span class="tag" style="background:#555">Χωρίς playlist</span>'));
+    b.onclick=()=>playSeries(i);R.append(b);
+  });
+  const add=el('<button class="card add" aria-label="Νέα σειρά">＋</button>');
+  add.onclick=()=>{series.push({t:'Νέα σειρά',d:'',c:PAL[series.length%PAL.length],id:''});save();render();openSettings()};
+  R.append(add);
+
+  const mk=(arr,host,cls)=>{host.innerHTML='';arr.forEach(a=>{
+    const t=el(`<button class="tile ${cls||''}" ${a.g?`style="--gc:${a.g}"`:''}><i>${a.i}</i><span></span>${a.u&&!a.g?`<a class="ext" target="_blank" rel="noopener" title="Νέα καρτέλα" href="${a.u}">↗</a>`:''}</button>`);
+    t.querySelector('span').textContent=a.n;
+    const x=t.querySelector('.ext');if(x)x.onclick=e=>e.stopPropagation();
+    t.onclick=()=>a.fn==='yt'?openYT():(a.g?window.open(a.u,'_blank','noopener'):openWeb(a.n,a.u));host.append(t)})};
+  mk(APPS,$('#rApps'));mk(WEB,$('#rWeb'));
+  mk(TV.map(x=>({n:x[0],i:x[1],u:x[2]})),$('#rTv'));
+  mk(GENRES.map(g=>({n:g[0],i:g[1],u:ytSearch(g[2]),g:g[3]})),$('#rGenres'),'gen');
+  setHero();
+}
+/* hero */
+let hi=0;
+function setHero(){
+  const c=series.filter(s=>s.id);const s=c.length?c[hi%c.length]:series[0];if(!s)return;
+  const u=imgUrl(s);const h=$('#hero');
+  h.style.backgroundImage=u?`url("${u}")`:grad(s.c);if(!u)h.style.background=grad(s.c);
+  $('#hT').textContent=s.t;$('#hD').textContent=s.d||'';h.dataset.i=series.indexOf(s);
+}
+$('#hPlay').onclick=()=>playSeries(+$('#hero').dataset.i||0);
+$('#hInfo').onclick=openSettings;
+setInterval(()=>{hi++;setHero()},9000);
+$('#q').oninput=render;
+addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40),{passive:true});
+
+/* overlay */
+const ov=$('#ov'),stage=$('#stage');let lastF=null;
+function openOv(title,note,newUrl){
+  if(!ov.classList.contains('on'))lastF=document.activeElement;
+  $('#ot').textContent=title;$('#on').textContent=note||'';
+  const a=$('#oNew');if(newUrl){a.href=newUrl;a.style.display=''}else a.style.display='none';
+  stage.innerHTML='';ov.classList.add('on');document.body.style.overflow='hidden';$('#oClose').focus({preventScroll:true});
+}
+function closeOv(){stage.innerHTML='';ov.classList.remove('on');document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen();if(lastF&&lastF.focus)lastF.focus({preventScroll:true})}
+$('#oClose').onclick=closeOv;
+$('#oFs').onclick=()=>{(stage.requestFullscreen||stage.webkitRequestFullscreen||(()=>{})).call(stage)};
+function frame(src,title){
+  const f=document.createElement('iframe');f.src=src;f.title=title;
+  f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+  f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';stage.append(f);
+}
+function playSeries(i){
+  const s=series[i];if(!s)return;
+  openOv(s.t,'Πάτα «Πλήρης οθόνη» ή το εικονίδιο μέσα στο βίντεο.',s.id?`https://www.youtube.com/playlist?list=${s.id}`:ytSearch(s.t+' full episodes'));
+  if(s.id){frame(`https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(s.id)}&rel=0`,s.t)}
+  else{
+    const d=el(`<div class="setup"><h3></h3>
+    <p>Βρες την playlist στο YouTube, αντίγραψε τον σύνδεσμο και κάνε επικόλληση εδώ.</p>
+    <a class="btn sm" target="_blank" rel="noopener" href="${ytSearch(s.t+' full episodes playlist')}">Αναζήτηση στο YouTube ↗</a>
+    <input placeholder="https://www.youtube.com/playlist?list=…" aria-label="Σύνδεσμος playlist">
+    <button class="btn sm">Αποθήκευση &amp; αναπαραγωγή</button></div>`);
+    d.querySelector('h3').textContent='Δεν έχει οριστεί playlist για «'+s.t+'»';
+    const inp=d.querySelector('input');
+    d.querySelector('button').onclick=()=>{const id=parseId(inp.value);if(!id){inp.style.borderColor='#ff6b6b';return}s.id=id;save();render();fetchThumbs();playSeries(i)};
+    stage.append(d);
+  }
+}
+function openWeb(name,url){
+  openOv(name,'Αν το παράθυρο μείνει κενό, το σάιτ δεν επιτρέπει ενσωμάτωση. Χρησιμοποίησε «Νέα καρτέλα».',url);
+  const f=document.createElement('iframe');f.src=url;f.title=name;
+  f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
+  f.referrerPolicy='no-referrer-when-downgrade';stage.append(f);
+}
+/* mini YouTube */
+function ytEmbed(v){
+  v=(v||'').trim();let m=v.match(/[?&]list=([\w-]+)/);
+  if(m)return `https://www.youtube-nocookie.com/embed/videoseries?list=${m[1]}&rel=0`;
+  m=v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||v.match(/^([\w-]{11})$/);
+  return m?`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`:'';
+}
+function openYT(){
+  openOv('YouTube','Επικόλλησε σύνδεσμο βίντεο ή playlist. Η αναζήτηση ανοίγει το YouTube σε νέα καρτέλα.','https://www.youtube.com/');
+  const d=el(`<div class="setup"><h3>YouTube</h3>
+   <p>Γράψε λέξεις για αναζήτηση ή κάνε επικόλληση συνδέσμου για να παίξει εδώ.</p>
+   <input placeholder="Αναζήτηση ή σύνδεσμος YouTube" aria-label="Αναζήτηση ή σύνδεσμος">
+   <div class="btns"><button class="btn sm" data-a="play">▶ Αναπαραγωγή εδώ</button><button class="btn g sm" data-a="search">Αναζήτηση ↗</button></div></div>`);
+  const inp=d.querySelector('input');
+  const play=()=>{const u=ytEmbed(inp.value);if(!u){inp.style.borderColor='#ff6b6b';return}stage.innerHTML='';frame(u,'YouTube')};
+  const search=()=>{const q=inp.value.trim();window.open(q?ytSearch(q):'https://www.youtube.com/','_blank','noopener')};
+  d.querySelector('[data-a=play]').onclick=play;d.querySelector('[data-a=search]').onclick=search;
+  inp.onkeydown=e=>{if(e.key==='Enter')ytEmbed(inp.value)?play():search()};
+  stage.append(d);inp.focus();
+}
+/* settings */
+const set=$('#set');
+function openSettings(){
+  const L=$('#edList');L.innerHTML='';
+  series.forEach((s,i)=>{
+    const r=el(`<div class="edrow"><label>Τίτλος<input></label><label>Playlist (σύνδεσμος ή ID)<input placeholder="https://youtube.com/playlist?list=…"></label><label>Εικόνα (URL, προαιρετικά)<input placeholder="https://…jpg"></label></div>`);
+    const [a,b,c]=r.querySelectorAll('input');a.value=s.t;b.value=s.id?`https://www.youtube.com/playlist?list=${s.id}`:'';c.value=s.img||'';
+    r.dataset.i=i;L.append(r);
+  });
+  set.classList.add('on');const fi=L.querySelector('input');if(fi)fi.focus();
+}
+$('#gear').onclick=openSettings;
+$('#edX').onclick=()=>set.classList.remove('on');
+$('#edAdd').onclick=()=>{series.push({t:'Νέα σειρά',d:'',c:PAL[series.length%PAL.length],id:''});save();render();openSettings()};
+$('#edSave').onclick=()=>{
+  const out=[];
+  document.querySelectorAll('#edList .edrow').forEach(r=>{
+    const [a,b,c]=r.querySelectorAll('input');const old=series[+r.dataset.i];
+    if(a.value.trim()){const id=parseId(b.value);out.push({...old,t:a.value.trim(),id,img:c.value.trim(),v:id===old.id?old.v:undefined})}
+  });
+  series=out;save();render();fetchThumbs();set.classList.remove('on');
+};
+/* keyboard: Esc closes, arrows browse */
+function rowsList(){return [$('#hero .btns'),...document.querySelectorAll('.row')]}
+function itemsOf(r){return [...r.children].filter(x=>x.tagName==='BUTTON')}
+function go(el){if(!el)return;el.focus({preventScroll:true});
+  el.scrollIntoView({block:el.closest('#hero')?'start':'center',inline:'center',behavior:'smooth'})}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(set.classList.contains('on')){set.classList.remove('on');e.preventDefault()}
+    else if(ov.classList.contains('on')){closeOv();e.preventDefault()}
+    return;
+  }
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  if(ov.classList.contains('on')||set.classList.contains('on'))return;
+  const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  const rows=rowsList();let ri=rows.findIndex(r=>r.contains(t));
+  e.preventDefault();
+  if(ri<0){go(itemsOf(rows[0])[0]);return}
+  const items=itemsOf(rows[ri]);const ii=items.indexOf(t.closest('button')||t);
+  if(e.key==='ArrowRight')go(items[Math.min(ii+1,items.length-1)]);
+  else if(e.key==='ArrowLeft')go(items[Math.max(ii-1,0)]);
+  else{
+    const nr=rows[ri+(e.key==='ArrowDown'?1:-1)];if(!nr){if(e.key==='ArrowUp')scrollTo({top:0,behavior:'smooth'});return}
+    const cand=itemsOf(nr);if(!cand.length)return;
+    const cx=t.getBoundingClientRect().left+t.offsetWidth/2;
+    let best=cand[0],bd=1e9;cand.forEach(c=>{const r=c.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;best=c}});
+    go(best);
+  }
+},true);
+
+render();fetchThumbs();
+</script>
+</body>
+</html>
